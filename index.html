@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Price of War — 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--card:#12121a;--card2:#181824;
+  --t1:#f0ece4;--t2:#9a9aaf;--t3:#5e5e72;
+  --red:#e63946;--red-d:#9b1d25;--gold:#d4a855;--blue:#3a86ff;
+  --teal:#2ec4b6;--orange:#ff6b35;--purple:#7b2cbf;
+  --border:rgba(255,255,255,0.06);
+  --display:'Playfair Display',Georgia,serif;
+  --body:'Inter',-apple-system,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+html{
+  scroll-snap-type:y mandatory;
+  overflow-y:scroll;
+  overflow-x:hidden;
+  background:var(--bg);
+  color:var(--t1);
+  font-family:var(--body);
+  -webkit-font-smoothing:antialiased;
+  scrollbar-width:none;
+}
+html::-webkit-scrollbar{display:none}
+body{overflow-x:hidden}
+
+/* ══════════ SLIDE SYSTEM ══════════ */
+.slide{
+  width:100vw;
+  height:100vh;
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+.slide-inner{
+  width:min(100vw, 177.78vh);
+  height:min(100vh, 56.25vw);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.slide-inner{font-size:min(1.6vh, 0.9vw)}
+
+/* ══════════ SLIDE BACKGROUND IMAGE ══════════ */
+.slide-bg{
+  position:absolute;inset:0;
+  background-size:cover;
+  background-position:center;
+  z-index:0;
+}
+.slide-bg::after{
+  content:'';position:absolute;inset:0;
+  z-index:1;
+}
+/* Different overlay styles */
+.overlay-heavy .slide-bg::after{
+  background:linear-gradient(180deg,rgba(10,10,15,.82) 0%,rgba(10,10,15,.7) 40%,rgba(10,10,15,.85) 100%);
+}
+.overlay-left .slide-bg::after{
+  background:linear-gradient(90deg,rgba(10,10,15,.92) 0%,rgba(10,10,15,.75) 50%,rgba(10,10,15,.5) 100%);
+}
+.overlay-right .slide-bg::after{
+  background:linear-gradient(90deg,rgba(10,10,15,.5) 0%,rgba(10,10,15,.75) 50%,rgba(10,10,15,.92) 100%);
+}
+.overlay-center .slide-bg::after{
+  background:radial-gradient(ellipse at center,rgba(10,10,15,.6) 0%,rgba(10,10,15,.85) 70%);
+}
+.overlay-vignette .slide-bg::after{
+  background:
+    radial-gradient(ellipse 120% 120% at 50% 50%,transparent 20%,rgba(10,10,15,.9) 70%),
+    linear-gradient(180deg,rgba(10,10,15,.5) 0%,rgba(10,10,15,.3) 50%,rgba(10,10,15,.7) 100%);
+}
+.overlay-bottom .slide-bg::after{
+  background:linear-gradient(180deg,rgba(10,10,15,.3) 0%,rgba(10,10,15,.6) 40%,rgba(10,10,15,.92) 100%);
+}
+.overlay-top .slide-bg::after{
+  background:linear-gradient(180deg,rgba(10,10,15,.92) 0%,rgba(10,10,15,.6) 50%,rgba(10,10,15,.4) 100%);
+}
+/* Content must be above overlay */
+.slide-inner > *:not(.slide-bg):not(.hero-bg):not(.hero-grid){position:relative;z-index:2}
+
+/* ══════════ PROGRESS ══════════ */
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--red),var(--gold));z-index:200;transition:width .15s linear;pointer-events:none}
+
+/* ══════════ SLIDE COUNTER ══════════ */
+.slide-counter{
+  position:fixed;bottom:2.5vh;right:3vw;z-index:100;
+  font-family:var(--mono);font-size:11px;color:var(--t3);
+  letter-spacing:2px;pointer-events:none;
+}
+
+/* ══════════ NAV DOTS ══════════ */
+.nav-dots{
+  position:fixed;right:1.5vw;top:50%;transform:translateY(-50%);
+  z-index:100;display:flex;flex-direction:column;gap:10px;
+}
+.nav-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(255,255,255,0.15);cursor:pointer;
+  transition:all .3s;border:none;padding:0;
+}
+.nav-dot.active{background:var(--red);transform:scale(1.4)}
+
+/* ══════════ COMMON TYPOGRAPHY ══════════ */
+.tag{
+  font-family:var(--mono);font-size:max(0.65em,9px);font-weight:600;
+  letter-spacing:4px;text-transform:uppercase;color:var(--red);
+  display:flex;align-items:center;gap:10px;margin-bottom:1.2em;
+}
+.tag::before{content:'';width:20px;height:2px;background:var(--red)}
+.stitle{
+  font-family:var(--display);font-weight:700;line-height:1.1;
+  letter-spacing:-1px;margin-bottom:0.5em;
+}
+.sdesc{font-size:max(1em,12px);color:var(--t2);line-height:1.7;max-width:42em}
+
+/* ══════════ ANIMATIONS ══════════ */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.vis{opacity:1;transform:translateY(0)}
+.reveal-d1{transition-delay:.1s}.reveal-d2{transition-delay:.2s}.reveal-d3{transition-delay:.3s}
+
+/* ══════════════════════════════════════
+   SLIDE 1 — HERO
+   ══════════════════════════════════════ */
+.hero-content{
+  position:relative;z-index:2;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;padding:4em 3em;
+}
+.hero-tag{
+  font-family:var(--mono);font-size:max(.7em,10px);font-weight:500;
+  letter-spacing:4px;text-transform:uppercase;color:var(--red);
+  margin-bottom:1.5em;display:inline-flex;align-items:center;gap:10px;
+}
+.hero-tag::before,.hero-tag::after{content:'';width:30px;height:1px;background:var(--red)}
+.hero h1{
+  font-family:var(--display);font-size:max(5em,36px);font-weight:900;
+  line-height:1;letter-spacing:-2px;margin-bottom:.3em;
+  background:linear-gradient(180deg,#fff 30%,rgba(240,236,228,.6));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:0 0 80px rgba(230,57,70,.15);
+}
+.hero h1 em{font-style:italic;-webkit-text-fill-color:var(--red)}
+.hero-sub{
+  font-size:max(1.1em,13px);font-weight:300;color:var(--t2);
+  max-width:38em;line-height:1.8;margin-bottom:2em;
+}
+.hero-stats{display:flex;gap:max(3em,30px);flex-wrap:wrap;justify-content:center}
+.hero-stat-num{
+  font-family:var(--mono);font-size:max(2.8em,24px);font-weight:700;line-height:1;
+}
+.hero-stat-num .u{font-size:.55em;color:var(--red)}
+.hero-stat-label{
+  font-size:max(.6em,8px);font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:var(--t3);margin-top:.5em;
+}
+.scroll-hint{
+  position:absolute;bottom:2.5em;left:50%;transform:translateX(-50%);z-index:3;
+  font-family:var(--mono);font-size:max(.55em,8px);color:var(--t3);
+  letter-spacing:3px;text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  animation:pulse 2s infinite;
+}
+.scroll-hint .arr{width:14px;height:14px;border-right:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(45deg)}
+@keyframes pulse{0%,100%{opacity:.4;transform:translateX(-50%) translateY(0)}50%{opacity:1;transform:translateX(-50%) translateY(6px)}}
+
+/* ══════════════════════════════════════
+   SLIDE 2 — BUDGET
+   ══════════════════════════════════════ */
+.budget-slide{padding:3.5em 4em;justify-content:space-between}
+.budget-mega{text-align:center;margin-bottom:.6em}
+.budget-mega-num{
+  font-family:var(--mono);font-size:max(5em,38px);font-weight:900;
+  background:linear-gradient(135deg,var(--red),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;
+}
+.budget-mega-label{font-size:max(.7em,9px);color:var(--t2);letter-spacing:2px;text-transform:uppercase;margin-top:.3em}
+.budget-bars{display:flex;flex-direction:column;gap:.65em;flex:1;max-height:58%;justify-content:center}
+.bar-item{display:grid;grid-template-columns:11em 1fr 6em;align-items:center;gap:1em}
+.bar-label{font-size:max(.78em,10px);font-weight:500;color:var(--t2);text-align:right}
+.bar-track{height:max(1.6em,13px);background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;backdrop-filter:blur(4px)}
+.bar-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.22,1,.36,1);width:0}
+.bar-value{font-family:var(--mono);font-size:max(.83em,11px);font-weight:600}
+
+/* ══════════════════════════════════════
+   SLIDE 3 — BRANCHES
+   ══════════════════════════════════════ */
+.branches-slide{padding:3.5em 4em;justify-content:center;gap:2em}
+.branch-grid{display:flex;gap:1.2em;width:100%;justify-content:center;flex-wrap:wrap}
+.branch-card{
+  background:rgba(18,18,26,.8);border:1px solid var(--border);border-radius:10px;
+  padding:2em 1.8em;text-align:center;flex:1;min-width:10em;max-width:14em;
+  transition:transform .3s,border-color .3s;backdrop-filter:blur(12px);
+}
+.branch-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.15)}
+.branch-icon{font-size:max(1.8em,20px);margin-bottom:.5em}
+.branch-name{font-size:max(.6em,9px);font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--t2);margin-bottom:.4em}
+.branch-amount{font-family:var(--mono);font-size:max(1.6em,16px);font-weight:700}
+
+/* ══════════════════════════════════════
+   SLIDE 4 — GLOBAL COMPARISON
+   ══════════════════════════════════════ */
+.compare-slide{padding:3em 4em;justify-content:center;gap:1.5em}
+.compare-rows{display:flex;flex-direction:column;gap:.55em;width:100%;max-width:55em}
+.cmp-row{display:grid;grid-template-columns:9em 1fr 5.5em;align-items:center;gap:1em}
+.cmp-flag{font-size:max(.8em,10px);font-weight:500;color:var(--t2);text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:.5em}
+.cmp-flag .e{font-size:max(1.1em,14px)}
+.cmp-track{height:max(1.5em,12px);background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;backdrop-filter:blur(4px)}
+.cmp-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.22,1,.36,1);width:0}
+.cmp-val{font-family:var(--mono);font-size:max(.75em,10px);font-weight:600}
+
+/* ══════════════════════════════════════
+   SLIDE 5 — MILITARY BURDEN
+   ══════════════════════════════════════ */
+.burden-slide{padding:3em 4em;justify-content:center;gap:1.5em}
+.waffle-row{display:flex;align-items:center;gap:1.2em;width:100%;max-width:55em}
+.waffle-label{width:9em;text-align:right;flex-shrink:0}
+.waffle-country{font-size:max(.85em,11px);font-weight:600}
+.waffle-pct{font-family:var(--mono);font-size:max(.6em,9px);color:var(--t3)}
+.waffle-grid{display:grid;grid-template-columns:repeat(40,1fr);gap:2px;flex:1}
+.waffle-cell{aspect-ratio:1;border-radius:1.5px;background:rgba(255,255,255,.06)}
+.waffle-cell.on{transition:background .5s}
+
+/* ══════════════════════════════════════
+   CONFLICT SLIDES
+   ══════════════════════════════════════ */
+.conflict-slide{padding:3em 4em;gap:0}
+.conflict-grid{display:grid;grid-template-columns:1fr 1fr;gap:3em;width:100%;align-items:center;flex:1}
+.conflict-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:16px;
+  font-size:max(.55em,8px);font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:1em;backdrop-filter:blur(8px);
+}
+.conflict-badge.active{background:rgba(230,57,70,.2);color:var(--red);border:1px solid rgba(230,57,70,.4)}
+.conflict-badge.active::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--red);animation:blink 1.5s infinite}
+.conflict-badge.esc{background:rgba(255,107,53,.2);color:var(--orange);border:1px solid rgba(255,107,53,.4)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.conflict-name{font-family:var(--display);font-size:max(2.8em,22px);font-weight:700;line-height:1.1;margin-bottom:.3em;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+.conflict-date{font-family:var(--mono);font-size:max(.55em,8px);color:var(--t3);margin-bottom:.8em;letter-spacing:1px}
+.conflict-desc{font-size:max(.78em,10px);color:var(--t2);line-height:1.7;margin-bottom:1.2em}
+.conflict-stats{display:grid;grid-template-columns:1fr 1fr;gap:.7em}
+.cs-card{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:1em;backdrop-filter:blur(8px)}
+.cs-val{font-family:var(--mono);font-size:max(1.6em,16px);font-weight:700;line-height:1;margin-bottom:.2em}
+.cs-lbl{font-size:max(.5em,7px);font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3)}
+
+.data-panel{display:flex;flex-direction:column;gap:.8em}
+.dp-card{background:rgba(18,18,26,.8);border:1px solid var(--border);border-radius:10px;padding:1.3em;backdrop-filter:blur(12px)}
+.dp-title{font-size:max(.55em,8px);font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:.8em}
+.mini-row{display:flex;align-items:center;gap:.7em;margin-bottom:.45em}
+.mini-row:last-child{margin-bottom:0}
+.mini-lbl{font-size:max(.65em,9px);color:var(--t2);width:7em;flex-shrink:0}
+.mini-track{flex:1;height:max(.45em,4px);background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.mini-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.22,1,.36,1);width:0}
+.mini-val{font-family:var(--mono);font-size:max(.6em,9px);font-weight:600;width:5em;text-align:right;flex-shrink:0}
+
+.callout{background:rgba(18,18,26,.8);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:1em 1.2em;backdrop-filter:blur(8px)}
+.callout-t{font-family:var(--mono);font-size:max(.5em,8px);font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:.5em}
+.callout p{font-size:max(.7em,10px);color:var(--t2);line-height:1.7}
+
+/* ══════════════════════════════════════
+   SLIDE — ARMS TREEMAP
+   ══════════════════════════════════════ */
+.arms-slide{padding:3em 4em;justify-content:center;gap:1.5em}
+.treemap{
+  display:grid;grid-template-columns:3fr 2fr 2fr;
+  grid-template-rows:1fr .75fr .75fr;gap:3px;
+  width:100%;max-width:55em;border-radius:10px;overflow:hidden;
+  flex:1;max-height:62%;
+}
+.tm-cell{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:1em;text-align:center;position:relative;overflow:hidden;
+  transition:filter .3s;cursor:default;
+}
+.tm-cell:hover{filter:brightness(1.2)}
+.tm-cell::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.05),transparent);pointer-events:none}
+.tm-country{font-size:max(.55em,8px);font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.7);position:relative;z-index:1}
+.tm-val{font-family:var(--mono);font-size:max(1.3em,14px);font-weight:700;color:#fff;position:relative;z-index:1}
+.tm-val.lg{font-size:max(2em,18px)}
+
+/* ══════════════════════════════════════
+   SLIDE — NATO
+   ══════════════════════════════════════ */
+.nato-slide{padding:3em 4em;justify-content:center;gap:1.5em}
+.nato-grid{display:grid;grid-template-columns:1fr 1fr;gap:3em;width:100%;align-items:center}
+.donut-wrap{position:relative;width:min(22em,240px);height:min(22em,240px);margin:0 auto}
+.donut-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.donut-num{font-family:var(--mono);font-size:max(2.2em,20px);font-weight:700}
+.donut-lbl{font-size:max(.55em,8px);letter-spacing:2px;text-transform:uppercase;color:var(--t3)}
+.nato-list{display:flex;flex-direction:column;gap:.7em}
+.nato-item{display:grid;grid-template-columns:8.5em 1fr 3.5em;align-items:center;gap:.8em}
+.nato-name{font-size:max(.75em,10px);font-weight:500;color:var(--t2)}
+.nato-track{height:max(.35em,4px);background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.nato-fill{height:100%;border-radius:3px;transition:width 1.2s ease;width:0}
+.nato-pct{font-family:var(--mono);font-size:max(.7em,10px);font-weight:600;text-align:right}
+.nato-target{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:.3em 0}
+.nato-target .line{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--red),var(--red) 4px,transparent 4px,transparent 8px)}
+.nato-target .lbl{font-family:var(--mono);font-size:max(.45em,7px);color:var(--red);letter-spacing:1px;white-space:nowrap}
+
+/* ══════════════════════════════════════
+   SLIDE — FOOTPRINT
+   ══════════════════════════════════════ */
+.foot-slide{padding:3em 4em;justify-content:center;gap:1.5em}
+.foot-stats{display:flex;gap:max(3em,30px);justify-content:center;flex-wrap:wrap;margin-bottom:1em}
+.foot-stat-num{font-family:var(--mono);font-size:max(3em,26px);font-weight:700;color:var(--blue);line-height:1;text-shadow:0 0 30px rgba(58,134,255,.3)}
+.foot-stat-lbl{font-size:max(.55em,8px);font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-top:.3em}
+.troop-table{display:flex;flex-direction:column;gap:.5em;width:100%;max-width:42em;margin:0 auto}
+.troop-row{display:grid;grid-template-columns:10em 1fr 6em;align-items:center;gap:1em;padding:.5em 0;border-bottom:1px solid var(--border)}
+.troop-name{font-size:max(.8em,10px);font-weight:500;color:var(--t2)}
+.troop-track{height:max(.5em,5px);background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.troop-fill{height:100%;background:var(--blue);border-radius:3px;transition:width 1.2s ease;width:0}
+.troop-num{font-family:var(--mono);font-size:max(.75em,10px);font-weight:600;text-align:right}
+
+/* ══════════════════════════════════════
+   SLIDE — HUMAN COST
+   ══════════════════════════════════════ */
+.human-slide{padding:3em 4em;justify-content:center;gap:1.2em;text-align:center}
+.hc-mega{font-family:var(--mono);font-size:max(5em,38px);font-weight:900;color:var(--red);line-height:1;text-shadow:0 0 60px rgba(230,57,70,.3)}
+.hc-label{font-size:max(.8em,11px);color:var(--t2);letter-spacing:2px;text-transform:uppercase;margin-bottom:1em}
+.disp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1em;width:100%;max-width:55em;text-align:left}
+.disp-card{background:rgba(18,18,26,.8);border:1px solid var(--border);border-radius:10px;padding:1.5em;transition:transform .3s;backdrop-filter:blur(12px)}
+.disp-card:hover{transform:translateY(-3px)}
+.disp-region{font-size:max(.55em,8px);font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:.3em}
+.disp-num{font-family:var(--mono);font-size:max(1.8em,18px);font-weight:700;margin-bottom:.2em}
+.disp-label{font-size:max(.6em,9px);color:var(--t2)}
+
+/* ══════════════════════════════════════
+   SLIDE — CASUALTIES
+   ══════════════════════════════════════ */
+.cas-slide{padding:3em 4em;justify-content:center;gap:1.2em}
+.cas-table{width:100%;max-width:55em;border-collapse:collapse}
+.cas-table th{
+  font-size:max(.5em,8px);font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  color:var(--t3);text-align:left;padding:.7em 1em;border-bottom:1px solid var(--border);
+}
+.cas-table td{padding:.8em 1em;border-bottom:1px solid var(--border);font-size:max(.75em,11px);color:var(--t2)}
+.cas-table tr:hover td{background:rgba(255,255,255,.03)}
+.cas-conflict{font-weight:600;color:var(--t1)}
+.cas-num{font-family:var(--mono);font-weight:600;color:var(--t1)}
+.cas-bar{width:12em;height:max(.35em,4px);background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.cas-bar-fill{height:100%;border-radius:3px;transition:width 1.2s ease;width:0}
+
+/* ══════════════════════════════════════
+   SLIDE — TIMELINE
+   ══════════════════════════════════════ */
+.tl-slide{padding:3em 4em;justify-content:center;gap:1em}
+.timeline{position:relative;width:100%;max-width:50em;flex:1;display:flex;flex-direction:column;justify-content:center}
+.timeline::before{
+  content:'';position:absolute;left:50%;top:5%;bottom:5%;width:2px;
+  background:linear-gradient(180deg,var(--red),var(--blue),var(--teal));
+  transform:translateX(-50%);
+}
+.tl-item{display:flex;align-items:flex-start;margin-bottom:1.1em;position:relative}
+.tl-item:last-child{margin-bottom:0}
+.tl-item:nth-child(odd){flex-direction:row-reverse;text-align:right}
+.tl-dot{
+  position:absolute;left:50%;top:.5em;width:10px;height:10px;border-radius:50%;
+  background:var(--red);border:2px solid var(--bg);transform:translateX(-50%);z-index:2;
+}
+.tl-content{width:43%;padding:.8em 1em;background:rgba(18,18,26,.8);border:1px solid var(--border);border-radius:8px;backdrop-filter:blur(8px)}
+.tl-date{font-family:var(--mono);font-size:max(.5em,8px);color:var(--red);letter-spacing:1px;margin-bottom:.3em}
+.tl-title{font-size:max(.72em,10px);font-weight:600;margin-bottom:.2em}
+.tl-desc{font-size:max(.58em,8px);color:var(--t2);line-height:1.6}
+
+/* ══════════════════════════════════════
+   SLIDE — BOTTOM LINE
+   ══════════════════════════════════════ */
+.bottom-slide{padding:3em 4em;justify-content:center;gap:1.5em;align-items:center}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2em;width:100%;max-width:55em}
+.bl-card{background:rgba(18,18,26,.85);border:1px solid var(--border);border-radius:10px;padding:1.5em;backdrop-filter:blur(12px)}
+.bl-card-title{font-size:max(.55em,8px);font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:1em}
+.bl-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6em}
+.bl-row:last-child{margin-bottom:0}
+.bl-row span:first-child{font-size:max(.75em,11px);color:var(--t2)}
+.bl-row span:last-child{font-family:var(--mono);font-size:max(1.1em,14px);font-weight:700}
+
+/* ══════════════════════════════════════
+   FOOTER
+   ══════════════════════════════════════ */
+.footer-brand{font-family:var(--mono);font-size:max(.7em,10px);letter-spacing:3px;text-transform:uppercase;color:var(--t3)}
+.footer-sources{font-size:max(.55em,8px);color:var(--t3);letter-spacing:1px}
+
+/* ══════════ RESPONSIVE ══════════ */
+@media(max-width:900px){
+  .conflict-grid,.nato-grid,.bottom-grid{grid-template-columns:1fr}
+  .disp-grid{grid-template-columns:1fr 1fr}
+  .bar-item,.cmp-row{grid-template-columns:6em 1fr 4em}
+  .timeline::before{left:15px}
+  .tl-item,.tl-item:nth-child(odd){flex-direction:row;text-align:left;padding-left:35px}
+  .tl-dot{left:15px}
+  .tl-content{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- Progress -->
+<div class="progress" id="prog"></div>
+<!-- Nav Dots -->
+<div class="nav-dots" id="navDots"></div>
+<!-- Slide Counter -->
+<div class="slide-counter" id="slideCounter">01 / 15</div>
+
+<!-- ══════════ SLIDE 1: HERO ══════════ -->
+<section class="slide overlay-vignette" data-name="Cover">
+  <div class="slide-inner">
+    <div class="slide-bg" style="background-image:url('assets/hero-bg.png')"></div>
+    <div class="hero-content">
+      <div class="hero-tag reveal">Special Report — March 2026</div>
+      <h1 class="reveal reveal-d1">The Price<br>of <em>War</em></h1>
+      <p class="hero-sub reveal reveal-d2">America spends more on its military than the next ten nations combined. In 2026, the world is more armed — and more fractured — than at any point since the Cold War.</p>
+      <div class="hero-stats reveal reveal-d3">
+        <div style="text-align:center">
+          <div class="hero-stat-num">$1.01<span class="u">T</span></div>
+          <div class="hero-stat-label">US Defense Budget</div>
+        </div>
+        <div style="text-align:center">
+          <div class="hero-stat-num">$2.72<span class="u">T</span></div>
+          <div class="hero-stat-label">Global Spending</div>
+        </div>
+        <div style="text-align:center">
+          <div class="hero-stat-num">122<span class="u">M</span></div>
+          <div class="hero-stat-label">People Displaced</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint"><span>Scroll</span><div class="arr"></div></div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 2: BUDGET BREAKDOWN ══════════ -->
+<section class="slide overlay-heavy" data-name="Budget">
+  <div class="slide-inner budget-slide">
+    <div class="slide-bg" style="background-image:url('assets/budget-money.png')"></div>
+    <div style="text-align:center">
+      <div class="tag reveal" style="justify-content:center">01 — The Budget</div>
+      <div class="stitle reveal reveal-d1" style="font-size:max(2.5em,22px);text-align:center">The Trillion-Dollar War Machine</div>
+      <p class="sdesc reveal reveal-d2" style="text-align:center;margin:0 auto .6em">For the first time in history, America's defense budget crossed $1 trillion — larger than Switzerland's GDP.</p>
+    </div>
+    <div class="budget-mega reveal">
+      <div class="budget-mega-num" id="budgetNum">$0</div>
+      <div class="budget-mega-label">FY 2026 Total National Defense</div>
+    </div>
+    <div class="budget-bars reveal reveal-d1" id="budgetBars">
+      <div class="bar-item"><div class="bar-label">Procurement</div><div class="bar-track"><div class="bar-fill" data-w="100%" style="background:linear-gradient(90deg,var(--red),#ff6b6b)"></div></div><div class="bar-value">$205B</div></div>
+      <div class="bar-item"><div class="bar-label">Personnel</div><div class="bar-track"><div class="bar-fill" data-w="95%" style="background:linear-gradient(90deg,var(--blue),#6bb5ff)"></div></div><div class="bar-value">$194.7B</div></div>
+      <div class="bar-item"><div class="bar-label">RDT&E</div><div class="bar-track"><div class="bar-fill" data-w="69%" style="background:linear-gradient(90deg,var(--gold),#ffe08a)"></div></div><div class="bar-value">$142B</div></div>
+      <div class="bar-item"><div class="bar-label">Operations & Maint.</div><div class="bar-track"><div class="bar-fill" data-w="52%" style="background:linear-gradient(90deg,var(--teal),#6bf0e0)"></div></div><div class="bar-value">$107B</div></div>
+      <div class="bar-item"><div class="bar-label">Golden Dome</div><div class="bar-track"><div class="bar-fill" data-w="12%" style="background:linear-gradient(90deg,var(--purple),#b86bff)"></div></div><div class="bar-value">$25B</div></div>
+      <div class="bar-item"><div class="bar-label">Cybersecurity</div><div class="bar-track"><div class="bar-fill" data-w="7.4%" style="background:linear-gradient(90deg,#00d2ff,#6bfff0)"></div></div><div class="bar-value">$15.1B</div></div>
+      <div class="bar-item"><div class="bar-label">AI & Autonomy</div><div class="bar-track"><div class="bar-fill" data-w="6.5%" style="background:linear-gradient(90deg,#ff6bab,#ff6b6b)"></div></div><div class="bar-value">$13.4B</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 3: SERVICE BRANCHES ══════════ -->
+<section class="slide overlay-heavy" data-name="Branches">
+  <div class="slide-inner branches-slide">
+    <div class="slide-bg" style="background-image:url('assets/military-power.png')"></div>
+    <div>
+      <div class="tag reveal">By Service Branch</div>
+      <div class="stitle reveal reveal-d1" style="font-size:max(2.2em,20px)">Where Every Dollar Goes</div>
+      <p class="sdesc reveal reveal-d2">The Air Force and Space Force together command the largest share at $301B, followed closely by the Navy at $292B.</p>
+    </div>
+    <div class="branch-grid reveal reveal-d2">
+      <div class="branch-card"><div class="branch-icon">&#9992;&#65039;</div><div class="branch-name">Air + Space Force</div><div class="branch-amount" style="color:var(--teal)">$301.1B</div></div>
+      <div class="branch-card"><div class="branch-icon">&#9875;</div><div class="branch-name">Navy</div><div class="branch-amount" style="color:var(--blue)">$292.2B</div></div>
+      <div class="branch-card"><div class="branch-icon">&#127894;&#65039;</div><div class="branch-name">Army</div><div class="branch-amount" style="color:var(--gold)">$197.4B</div></div>
+      <div class="branch-card"><div class="branch-icon">&#127963;&#65039;</div><div class="branch-name">Defense-Wide</div><div class="branch-amount" style="color:var(--orange)">$170.9B</div></div>
+      <div class="branch-card"><div class="branch-icon">&#128752;</div><div class="branch-name">Space Force</div><div class="branch-amount" style="color:var(--purple)">$39.9B</div></div>
+    </div>
+    <div class="callout reveal reveal-d3" style="max-width:50em;margin:0 auto">
+      <div class="callout-t">First-Ever Dedicated Lines</div>
+      <p>FY2026 marks the first time the Pentagon created standalone budget lines for <strong style="color:var(--t1)">AI & Autonomy ($13.4B)</strong> and earmarked <strong style="color:var(--t1)">$25B for the Golden Dome missile shield</strong> — projected to cost $175B total.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 4: GLOBAL COMPARISON ══════════ -->
+<section class="slide overlay-heavy" data-name="Global">
+  <div class="slide-inner compare-slide">
+    <div class="slide-bg" style="background-image:url('assets/military-power.png');filter:hue-rotate(180deg) saturate(0.5)"></div>
+    <div>
+      <div class="tag reveal">02 — Global Scale</div>
+      <div class="stitle reveal reveal-d1" style="font-size:max(2.2em,20px)">America vs. The World</div>
+      <p class="sdesc reveal reveal-d2">The US spends nearly as much on defense as the next 10 countries combined.</p>
+    </div>
+    <div class="compare-rows reveal reveal-d2" id="cmpChart">
+      <div class="cmp-row"><div class="cmp-flag"><span class="e">&#127482;&#127480;</span> United States</div><div class="cmp-track"><div class="cmp-fill" data-w="100%" style="background:linear-gradient(90deg,var(--red),#ff6b6b)"></div></div><div class="cmp-val">$997B</div></div>
+      <div class="cmp-row"><div class="cmp-flag"><span class="e">&#127464;&#127475;</span> China</div><div class="cmp-track"><div class="cmp-fill" data-w="31.5%" style="background:var(--gold)"></div></div><div class="cmp-val">$314B</div></div>
+      <div class="cmp-row"><div class="cmp-flag"><span class="e">&#127479;&#127482;</span> Russia</div><div class="cmp-track"><div class="cmp-fill" data-w="15%" style="background:var(--blue)"></div></div><div class="cmp-val">$150B</div></div>
+      <div class="cmp-row"><div class="cmp-flag"><span class="e">&#127468;&#127463;</span> UK</div><div class="cmp-track"><div class="cmp-fill" data-w="8.1%" style="background:var(--teal)"></div></div><div class="cmp-val">$80.5B</div></div>
+      <div class="cmp-row"><div class="cmp-flag"><span class="e">&#127480;&#127462;</span> Saudi Arabia</div><div class="cmp-track"><div class="cmp-fill" data-w="8%" style="background:var(--orange)"></div></div><div class="cmp-val">$80.3B</div></div>
+      <div class="cmp-row"><div class="cmp-flag"><span class="e">&#127465;&#127466;</span> Germany</div><div class="cmp-track"><div class="cmp-fill" data-w="7.3%" style="background:var(--purple)"></div></div><div class="cmp-val">$72.6B</div></div>
+      <div class="cmp-row"><div class="cmp-flag"><span class="e">&#127470;&#127475;</span> India</div><div class="cmp-track"><div class="cmp-fill" data-w="6%" style="background:#ff6bab"></div></div><div class="cmp-val">$60B</div></div>
+      <div class="cmp-row"><div class="cmp-flag"><span class="e">&#127467;&#127479;</span> France</div><div class="cmp-track"><div class="cmp-fill" data-w="5.9%" style="background:#6bb5ff"></div></div><div class="cmp-val">$58.7B</div></div>
+      <div class="cmp-row"><div class="cmp-flag"><span class="e">&#127471;&#127477;</span> Japan</div><div class="cmp-track"><div class="cmp-fill" data-w="5.8%" style="background:#ffe08a"></div></div><div class="cmp-val">$58B</div></div>
+      <div class="cmp-row"><div class="cmp-flag"><span class="e">&#127482;&#127462;</span> Ukraine</div><div class="cmp-track"><div class="cmp-fill" data-w="5.3%" style="background:#6bf0e0"></div></div><div class="cmp-val">$53B</div></div>
+      <div class="cmp-row"><div class="cmp-flag"><span class="e">&#127470;&#127473;</span> Israel</div><div class="cmp-track"><div class="cmp-fill" data-w="4.7%" style="background:#b86bff"></div></div><div class="cmp-val">$46.5B</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 5: MILITARY BURDEN ══════════ -->
+<section class="slide overlay-heavy" data-name="Burden">
+  <div class="slide-inner burden-slide">
+    <div class="slide-bg" style="background-image:url('assets/budget-money.png');filter:hue-rotate(30deg) saturate(0.4)"></div>
+    <div>
+      <div class="tag reveal">Military Burden</div>
+      <div class="stitle reveal reveal-d1" style="font-size:max(2.2em,20px)">% of GDP Spent on Defense</div>
+      <p class="sdesc reveal reveal-d2">Ukraine dedicates a staggering 34.5% of its entire GDP to the war effort — ten times the US rate.</p>
+    </div>
+    <div id="waffleChart" class="reveal reveal-d2" style="display:flex;flex-direction:column;gap:1.2em;align-items:center;width:100%">
+      <div class="waffle-row"><div class="waffle-label"><div class="waffle-country">&#127482;&#127462; Ukraine</div><div class="waffle-pct">34.5% GDP</div></div><div class="waffle-grid" id="w-ua"></div></div>
+      <div class="waffle-row"><div class="waffle-label"><div class="waffle-country">&#127470;&#127473; Israel</div><div class="waffle-pct">8.8% GDP</div></div><div class="waffle-grid" id="w-il"></div></div>
+      <div class="waffle-row"><div class="waffle-label"><div class="waffle-country">&#127480;&#127462; Saudi Arabia</div><div class="waffle-pct">7.3% GDP</div></div><div class="waffle-grid" id="w-sa"></div></div>
+      <div class="waffle-row"><div class="waffle-label"><div class="waffle-country">&#127479;&#127482; Russia</div><div class="waffle-pct">7.1% GDP</div></div><div class="waffle-grid" id="w-ru"></div></div>
+      <div class="waffle-row"><div class="waffle-label"><div class="waffle-country">&#127482;&#127480; United States</div><div class="waffle-pct">3.4% GDP</div></div><div class="waffle-grid" id="w-us"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 6: UKRAINE ══════════ -->
+<section class="slide overlay-left" data-name="Ukraine">
+  <div class="slide-inner conflict-slide">
+    <div class="slide-bg" style="background-image:url('assets/ukraine-conflict.png')"></div>
+    <div class="tag reveal">03 — Active Conflicts</div>
+    <div class="conflict-grid" style="flex:1">
+      <div class="reveal">
+        <div class="conflict-badge active">Active Conflict</div>
+        <div class="conflict-name">Russia-Ukraine War</div>
+        <div class="conflict-date">Feb 24, 2022 — Present | 4 years</div>
+        <div class="conflict-desc">The largest land war in Europe since WWII. Combined casualties approach 2 million. In March 2026, Ukraine recorded first net territorial gains since 2023, even as the Trump administration suspended all military support.</div>
+        <div class="conflict-stats">
+          <div class="cs-card"><div class="cs-val" style="color:var(--blue)">~2M</div><div class="cs-lbl">Total Casualties</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--gold)">$175B</div><div class="cs-lbl">US Aid Committed</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--red)">20%</div><div class="cs-lbl">Ukraine Occupied</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--teal)">8.8M</div><div class="cs-lbl">Displaced</div></div>
+        </div>
+      </div>
+      <div class="data-panel reveal reveal-d2">
+        <div class="dp-card">
+          <div class="dp-title">US Aid Breakdown</div>
+          <div class="mini-row"><div class="mini-lbl">Military</div><div class="mini-track"><div class="mini-fill" data-w="97%" style="background:var(--blue)"></div></div><div class="mini-val">$66.9B</div></div>
+          <div class="mini-row"><div class="mini-lbl">Budget Support</div><div class="mini-track"><div class="mini-fill" data-w="65%" style="background:var(--gold)"></div></div><div class="mini-val">$45B</div></div>
+          <div class="mini-row"><div class="mini-lbl">Disbursed</div><div class="mini-track"><div class="mini-fill" data-w="48%" style="background:var(--teal)"></div></div><div class="mini-val">$83B</div></div>
+          <div class="mini-row"><div class="mini-lbl">In Pipeline</div><div class="mini-track"><div class="mini-fill" data-w="23%" style="background:var(--orange)"></div></div><div class="mini-val">$40B</div></div>
+        </div>
+        <div class="dp-card">
+          <div class="dp-title">Russian Losses (Est.)</div>
+          <div class="mini-row"><div class="mini-lbl">Killed</div><div class="mini-track"><div class="mini-fill" data-w="65%" style="background:var(--red)"></div></div><div class="mini-val">~325K</div></div>
+          <div class="mini-row"><div class="mini-lbl">Total Casualties</div><div class="mini-track"><div class="mini-fill" data-w="100%" style="background:var(--red)"></div></div><div class="mini-val">~1.25M</div></div>
+          <div class="mini-row"><div class="mini-lbl">2025 Losses</div><div class="mini-track"><div class="mini-fill" data-w="33%" style="background:var(--orange)"></div></div><div class="mini-val">~415K</div></div>
+        </div>
+        <div class="callout">
+          <div class="callout-t">Key Fact</div>
+          <p>2025 was the deadliest year for Ukrainian civilians since 2022 — 2,514 killed. Two-thirds of Ukraine's energy production is destroyed or occupied.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 7: GAZA ══════════ -->
+<section class="slide overlay-left" data-name="Gaza">
+  <div class="slide-inner conflict-slide">
+    <div class="slide-bg" style="background-image:url('assets/gaza-conflict.png')"></div>
+    <div class="tag reveal">Israel-Palestine</div>
+    <div class="conflict-grid" style="flex:1">
+      <div class="reveal">
+        <div class="conflict-badge active">Active Conflict</div>
+        <div class="conflict-name">Israel-Gaza War</div>
+        <div class="conflict-date">Oct 7, 2023 — Present | 17 months</div>
+        <div class="conflict-desc">The deadliest chapter in the Israeli-Palestinian conflict. Despite a nominal ceasefire in October 2025, Israel maintains near-daily attacks. Famine conditions persist across Gaza with unprecedented civilian casualties.</div>
+        <div class="conflict-stats">
+          <div class="cs-card"><div class="cs-val" style="color:var(--red)">72,063</div><div class="cs-lbl">Officially Killed</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--orange)">~126K</div><div class="cs-lbl">Estimated Total</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--gold)">$21.7B</div><div class="cs-lbl">US Military Aid</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--purple)">18,592</div><div class="cs-lbl">Children Killed</div></div>
+        </div>
+      </div>
+      <div class="data-panel reveal reveal-d2">
+        <div class="dp-card">
+          <div class="dp-title">US Military Support to Israel</div>
+          <div class="mini-row"><div class="mini-lbl">Annual FMF</div><div class="mini-track"><div class="mini-fill" data-w="30%" style="background:var(--gold)"></div></div><div class="mini-val">$3.3B/yr</div></div>
+          <div class="mini-row"><div class="mini-lbl">Arms Sale '25</div><div class="mini-track"><div class="mini-fill" data-w="73%" style="background:var(--orange)"></div></div><div class="mini-val">$8B</div></div>
+          <div class="mini-row"><div class="mini-lbl">Missile Defense</div><div class="mini-track"><div class="mini-fill" data-w="48%" style="background:var(--blue)"></div></div><div class="mini-val">$5.2B</div></div>
+          <div class="mini-row"><div class="mini-lbl">Iron Dome FY26</div><div class="mini-track"><div class="mini-fill" data-w="5.5%" style="background:var(--teal)"></div></div><div class="mini-val">$60M</div></div>
+        </div>
+        <div class="dp-card">
+          <div class="dp-title">Casualty Breakdown</div>
+          <div class="mini-row"><div class="mini-lbl">Women</div><div class="mini-track"><div class="mini-fill" data-w="17%" style="background:var(--purple)"></div></div><div class="mini-val">12,400</div></div>
+          <div class="mini-row"><div class="mini-lbl">Children</div><div class="mini-track"><div class="mini-fill" data-w="26%" style="background:var(--red)"></div></div><div class="mini-val">18,592</div></div>
+          <div class="mini-row"><div class="mini-lbl">Missing</div><div class="mini-track"><div class="mini-fill" data-w="15%" style="background:var(--t3)"></div></div><div class="mini-val">~11,000</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 8: IRAN ══════════ -->
+<section class="slide overlay-left" data-name="Iran">
+  <div class="slide-inner conflict-slide">
+    <div class="slide-bg" style="background-image:url('assets/iran-strike.png')"></div>
+    <div class="tag reveal">New War — 2026</div>
+    <div class="conflict-grid" style="flex:1">
+      <div class="reveal">
+        <div class="conflict-badge active">New War — Feb 2026</div>
+        <div class="conflict-name">US-Israel Strike on Iran</div>
+        <div class="conflict-date">Feb 28, 2026 — Present | "Operation Epic Fury"</div>
+        <div class="conflict-desc">US and Israel launched surprise airstrikes on Iran, killing Supreme Leader Khamenei and ~40 officials. Over 5,000 targets struck. Cost to US taxpayers: $11-12 billion in the first two weeks — roughly $37 million per hour.</div>
+        <div class="conflict-stats">
+          <div class="cs-card"><div class="cs-val" style="color:var(--purple)">5,000+</div><div class="cs-lbl">Targets Struck</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--red)">$12B</div><div class="cs-lbl">Cost (2 Weeks)</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--orange)">13</div><div class="cs-lbl">US KIA</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--gold)">80%</div><div class="cs-lbl">Iran Capacity Down</div></div>
+        </div>
+      </div>
+      <div class="data-panel reveal reveal-d2">
+        <div class="dp-card">
+          <div class="dp-title">Regional Fallout</div>
+          <div class="mini-row"><div class="mini-lbl">Iranian Dead</div><div class="mini-track"><div class="mini-fill" data-w="80%" style="background:var(--red)"></div></div><div class="mini-val">3K-32K</div></div>
+          <div class="mini-row"><div class="mini-lbl">Civilian Dead</div><div class="mini-track"><div class="mini-fill" data-w="18%" style="background:var(--orange)"></div></div><div class="mini-val">600-742</div></div>
+          <div class="mini-row"><div class="mini-lbl">Lebanon Dead</div><div class="mini-track"><div class="mini-fill" data-w="22%" style="background:var(--purple)"></div></div><div class="mini-val">880+</div></div>
+          <div class="mini-row"><div class="mini-lbl">Israeli Wounded</div><div class="mini-track"><div class="mini-fill" data-w="85%" style="background:var(--blue)"></div></div><div class="mini-val">3,369+</div></div>
+        </div>
+        <div class="dp-card">
+          <div class="dp-title">Economic Impact</div>
+          <div class="mini-row"><div class="mini-lbl">Brent Crude</div><div class="mini-track"><div class="mini-fill" data-w="65%" style="background:var(--gold)"></div></div><div class="mini-val">+13%</div></div>
+          <div class="mini-row"><div class="mini-lbl">Oil Released</div><div class="mini-track"><div class="mini-fill" data-w="50%" style="background:var(--teal)"></div></div><div class="mini-val">400M bbl</div></div>
+          <div class="mini-row"><div class="mini-lbl">Burn Rate</div><div class="mini-track"><div class="mini-fill" data-w="100%" style="background:var(--red)"></div></div><div class="mini-val">$37M/hr</div></div>
+        </div>
+        <div class="callout">
+          <div class="callout-t">Strait of Hormuz</div>
+          <p>20% of the world's daily oil passes through this strait. Houthi militants threatened re-escalation — putting global energy supply chains at risk.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 9: SUDAN ══════════ -->
+<section class="slide overlay-left" data-name="Sudan">
+  <div class="slide-inner conflict-slide">
+    <div class="slide-bg" style="background-image:url('assets/sudan-crisis.png')"></div>
+    <div class="tag reveal">The Forgotten War</div>
+    <div class="conflict-grid" style="flex:1">
+      <div class="reveal">
+        <div class="conflict-badge esc">Escalating</div>
+        <div class="conflict-name">Sudan Civil War</div>
+        <div class="conflict-date">Apr 15, 2023 — Present | World's Largest Displacement Crisis</div>
+        <div class="conflict-desc">Rated the conflict most likely to escalate in 2026. Sudan has created the world's largest displacement crisis — surpassing Syria. With 14.3 million displaced and the worst famine in 40 years, it receives a fraction of global attention.</div>
+        <div class="conflict-stats">
+          <div class="cs-card"><div class="cs-val" style="color:var(--teal)">14.3M</div><div class="cs-lbl">Displaced</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--red)">150K+</div><div class="cs-lbl">Estimated Dead</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--gold)">5+</div><div class="cs-lbl">Famine Areas</div></div>
+          <div class="cs-card"><div class="cs-val" style="color:var(--orange)">2x</div><div class="cs-lbl">Killings Up 2025</div></div>
+        </div>
+      </div>
+      <div class="data-panel reveal reveal-d2">
+        <div class="dp-card">
+          <div class="dp-title">Displacement Breakdown</div>
+          <div class="mini-row"><div class="mini-lbl">Internal</div><div class="mini-track"><div class="mini-fill" data-w="75%" style="background:var(--teal)"></div></div><div class="mini-val">9M+</div></div>
+          <div class="mini-row"><div class="mini-lbl">Refugees</div><div class="mini-track"><div class="mini-fill" data-w="29%" style="background:var(--blue)"></div></div><div class="mini-val">3.5M+</div></div>
+          <div class="mini-row"><div class="mini-lbl">Acute Hunger</div><div class="mini-track"><div class="mini-fill" data-w="90%" style="background:var(--red)"></div></div><div class="mini-val">25M+</div></div>
+        </div>
+        <div class="callout" style="flex:1">
+          <div class="callout-t">The Forgotten War</div>
+          <p>Despite being the world's worst humanitarian crisis, Sudan receives a fraction of the funding allocated to Ukraine or Gaza. Civilian killings more than doubled in 2025. Over 25 million face acute hunger — the worst famine in 40 years.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 10: ARMS SALES ══════════ -->
+<section class="slide overlay-heavy" data-name="Arms">
+  <div class="slide-inner arms-slide">
+    <div class="slide-bg" style="background-image:url('assets/arms-factory.png')"></div>
+    <div style="text-align:center">
+      <div class="tag reveal" style="justify-content:center">04 — The Arsenal</div>
+      <div class="stitle reveal reveal-d1" style="font-size:max(2.2em,20px);text-align:center">America, Arms Dealer to the World</div>
+      <p class="sdesc reveal reveal-d2" style="text-align:center;margin:0 auto .5em">US supplied 42% of all international arms transfers (2021-25). FY2025 sales: $331 billion. The $142B Saudi deal is the largest in history.</p>
+    </div>
+    <div class="treemap reveal reveal-d2" id="treemap">
+      <div class="tm-cell" style="background:rgba(230,57,70,.45);grid-row:1/3"><div class="tm-country">Saudi Arabia</div><div class="tm-val lg">$142B</div></div>
+      <div class="tm-cell" style="background:rgba(58,134,255,.4)"><div class="tm-country">Denmark</div><div class="tm-val">$14.6B</div></div>
+      <div class="tm-cell" style="background:rgba(212,168,85,.4)"><div class="tm-country">Taiwan</div><div class="tm-val">$11.4B</div></div>
+      <div class="tm-cell" style="background:rgba(123,44,191,.4)"><div class="tm-country">Israel</div><div class="tm-val">$11.1B</div></div>
+      <div class="tm-cell" style="background:rgba(46,196,182,.4)"><div class="tm-country">Philippines</div><div class="tm-val">$5.7B</div></div>
+      <div class="tm-cell" style="background:rgba(255,107,53,.35);grid-column:1"><div class="tm-country">Egypt</div><div class="tm-val">$5.6B</div></div>
+      <div class="tm-cell" style="background:rgba(255,255,255,.08);grid-column:2/4"><div class="tm-country">All Others</div><div class="tm-val">$140.8B</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 11: NATO ══════════ -->
+<section class="slide overlay-heavy" data-name="NATO">
+  <div class="slide-inner nato-slide">
+    <div class="slide-bg" style="background-image:url('assets/nato-alliance.png')"></div>
+    <div>
+      <div class="tag reveal">05 — The Alliance</div>
+      <div class="stitle reveal reveal-d1" style="font-size:max(2.2em,20px)">NATO's New Arms Race</div>
+      <p class="sdesc reveal reveal-d2">For the first time, all allies meet 2% GDP. The new target: 5% by 2035 — doubling European defense budgets.</p>
+    </div>
+    <div class="nato-grid reveal reveal-d2">
+      <div class="donut-wrap">
+        <svg viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.04)" stroke-width="20"/>
+          <circle cx="100" cy="100" r="80" fill="none" stroke="var(--red)" stroke-width="20" stroke-dasharray="335 502" stroke-linecap="round"/>
+          <circle cx="100" cy="100" r="80" fill="none" stroke="var(--blue)" stroke-width="20" stroke-dasharray="168 502" stroke-dashoffset="-335" stroke-linecap="round"/>
+        </svg>
+        <div class="donut-center"><div class="donut-num">~2/3</div><div class="donut-lbl">US Share of<br>NATO Spending</div></div>
+      </div>
+      <div class="nato-list" id="natoList">
+        <div class="nato-item"><div class="nato-name">Poland</div><div class="nato-track"><div class="nato-fill" data-w="90%" style="background:var(--red)"></div></div><div class="nato-pct">4.48%</div></div>
+        <div class="nato-item"><div class="nato-name">Lithuania</div><div class="nato-track"><div class="nato-fill" data-w="80%" style="background:var(--orange)"></div></div><div class="nato-pct">4.00%</div></div>
+        <div class="nato-item"><div class="nato-name">Latvia</div><div class="nato-track"><div class="nato-fill" data-w="75%" style="background:var(--gold)"></div></div><div class="nato-pct">3.73%</div></div>
+        <div class="nato-item"><div class="nato-name">United States</div><div class="nato-track"><div class="nato-fill" data-w="68%" style="background:var(--blue)"></div></div><div class="nato-pct">3.40%</div></div>
+        <div class="nato-item"><div class="nato-name">Greece</div><div class="nato-track"><div class="nato-fill" data-w="62%" style="background:var(--teal)"></div></div><div class="nato-pct">3.08%</div></div>
+        <div class="nato-item"><div class="nato-name">United Kingdom</div><div class="nato-track"><div class="nato-fill" data-w="48%" style="background:var(--purple)"></div></div><div class="nato-pct">2.33%</div></div>
+        <div class="nato-target"><div class="lbl">2% OLD TARGET</div><div class="line"></div></div>
+        <div class="nato-target"><div class="lbl" style="color:var(--gold)">5% NEW TARGET (2035)</div><div class="line" style="background:repeating-linear-gradient(90deg,var(--gold),var(--gold) 4px,transparent 4px,transparent 8px)"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 12: FOOTPRINT ══════════ -->
+<section class="slide overlay-bottom" data-name="Footprint">
+  <div class="slide-inner foot-slide">
+    <div class="slide-bg" style="background-image:url('assets/global-footprint.png')"></div>
+    <div style="text-align:center">
+      <div class="tag reveal" style="justify-content:center">06 — The Footprint</div>
+      <div class="stitle reveal reveal-d1" style="font-size:max(2.5em,22px);text-align:center">750 Bases. 80 Countries.</div>
+      <p class="sdesc reveal reveal-d2" style="text-align:center;margin:0 auto">The most extensive military base network the world has ever seen. Official cost: $22B/yr. Independent estimates: $94B+.</p>
+    </div>
+    <div class="foot-stats reveal reveal-d2">
+      <div style="text-align:center"><div class="foot-stat-num">750+</div><div class="foot-stat-lbl">Overseas Bases</div></div>
+      <div style="text-align:center"><div class="foot-stat-num" style="color:var(--red)">243K</div><div class="foot-stat-lbl">Personnel Abroad</div></div>
+      <div style="text-align:center"><div class="foot-stat-num" style="color:var(--gold)">$94B+</div><div class="foot-stat-lbl">Est. Annual Cost</div></div>
+    </div>
+    <div class="troop-table reveal reveal-d3" id="troopTable">
+      <div class="troop-row"><div class="troop-name">Japan (113 sites)</div><div class="troop-track"><div class="troop-fill" data-w="100%"></div></div><div class="troop-num">52,793</div></div>
+      <div class="troop-row"><div class="troop-name">Germany (174 sites)</div><div class="troop-track"><div class="troop-fill" data-w="65%"></div></div><div class="troop-num">34,547</div></div>
+      <div class="troop-row"><div class="troop-name">South Korea (83 sites)</div><div class="troop-track"><div class="troop-fill" data-w="43%"></div></div><div class="troop-num">22,844</div></div>
+      <div class="troop-row"><div class="troop-name">Italy</div><div class="troop-track"><div class="troop-fill" data-w="24%"></div></div><div class="troop-num">~12,500</div></div>
+      <div class="troop-row"><div class="troop-name">United Kingdom</div><div class="troop-track"><div class="troop-fill" data-w="18%"></div></div><div class="troop-num">~9,500</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 13: HUMAN COST ══════════ -->
+<section class="slide overlay-vignette" data-name="Human Cost">
+  <div class="slide-inner human-slide">
+    <div class="slide-bg" style="background-image:url('assets/human-cost.png')"></div>
+    <div><div class="tag reveal" style="justify-content:center">07 — The Human Cost</div></div>
+    <div class="hc-mega reveal reveal-d1" id="dispNum">0</div>
+    <div class="hc-label reveal reveal-d1">People Forcibly Displaced Worldwide</div>
+    <div class="disp-grid reveal reveal-d2">
+      <div class="disp-card"><div class="disp-region">Sudan</div><div class="disp-num" style="color:var(--teal)">14.3M</div><div class="disp-label">World's largest displacement crisis</div></div>
+      <div class="disp-card"><div class="disp-region">Syria</div><div class="disp-num" style="color:var(--blue)">13.5M</div><div class="disp-label">Decade-long conflict continues</div></div>
+      <div class="disp-card"><div class="disp-region">Afghanistan</div><div class="disp-num" style="color:var(--gold)">10.3M</div><div class="disp-label">Post-withdrawal instability</div></div>
+      <div class="disp-card"><div class="disp-region">Ukraine</div><div class="disp-num" style="color:var(--purple)">8.8M</div><div class="disp-label">3.7M internal, 5.7M abroad</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 14: TIMELINE ══════════ -->
+<section class="slide overlay-heavy" data-name="Timeline">
+  <div class="slide-inner tl-slide">
+    <div class="slide-bg" style="background-image:url('assets/arms-military.png');filter:saturate(0.3)"></div>
+    <div style="text-align:center">
+      <div class="tag reveal" style="justify-content:center">08 — The Timeline</div>
+      <div class="stitle reveal reveal-d1" style="font-size:max(2.2em,20px);text-align:center">Escalation: 2022-2026</div>
+    </div>
+    <div class="timeline reveal reveal-d1">
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-date">Feb 2022</div><div class="tl-title">Russia Invades Ukraine</div><div class="tl-desc">Largest European land war since WWII. US mobilizes $175B aid.</div></div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--orange)"></div><div class="tl-content"><div class="tl-date">Oct 2023</div><div class="tl-title">Gaza War Begins</div><div class="tl-desc">72,000+ killed by early 2026. $21.7B in US military aid flows to Israel.</div></div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--gold)"></div><div class="tl-content"><div class="tl-date">2024</div><div class="tl-title">Record Global Spending</div><div class="tl-desc">$2.72T worldwide — steepest rise since end of Cold War.</div></div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--teal)"></div><div class="tl-content"><div class="tl-date">May 2025</div><div class="tl-title">India-Pakistan Air Battle</div><div class="tl-desc">114 aircraft. First drone battle between nuclear powers.</div></div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--gold)"></div><div class="tl-content"><div class="tl-date">May 2025</div><div class="tl-title">$142B Saudi Arms Deal</div><div class="tl-desc">The largest defense sales agreement in history.</div></div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--purple)"></div><div class="tl-content"><div class="tl-date">Feb 2026</div><div class="tl-title">Operation Epic Fury</div><div class="tl-desc">US-Israel strike Iran. $12B in two weeks. Khamenei killed.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 15: BOTTOM LINE + FOOTER ══════════ -->
+<section class="slide overlay-heavy" data-name="Summary">
+  <div class="slide-inner bottom-slide">
+    <div class="slide-bg" style="background-image:url('assets/bottom-line.png')"></div>
+    <div style="text-align:center">
+      <div class="tag reveal" style="justify-content:center">09 — The Bottom Line</div>
+      <div class="stitle reveal reveal-d1" style="font-size:max(2.2em,20px);text-align:center">Where the Money Goes</div>
+    </div>
+    <div class="bottom-grid reveal reveal-d2">
+      <div class="bl-card" style="border-left:3px solid var(--red)">
+        <div class="bl-card-title">Active War Costs (2026)</div>
+        <div class="bl-row"><span>Iran Operation (2 wks)</span><span style="color:var(--red)">$12B</span></div>
+        <div class="bl-row"><span>Red Sea / Houthis</span><span style="color:var(--orange)">$1B+</span></div>
+        <div class="bl-row"><span>Overseas Bases (annual)</span><span style="color:var(--blue)">$94B</span></div>
+        <div class="bl-row"><span>Pentagon Total FY26</span><span style="color:var(--t1)">$1.01T</span></div>
+      </div>
+      <div class="bl-card" style="border-left:3px solid var(--gold)">
+        <div class="bl-card-title">Aid & Arms Commitments</div>
+        <div class="bl-row"><span>Ukraine (total aid)</span><span style="color:var(--blue)">$175B</span></div>
+        <div class="bl-row"><span>Israel (since Oct '23)</span><span style="color:var(--gold)">$21.7B</span></div>
+        <div class="bl-row"><span>Saudi Arms Deal</span><span style="color:var(--red)">$142B</span></div>
+        <div class="bl-row"><span>Total FY25 Arms Sales</span><span style="color:var(--teal)">$331B</span></div>
+      </div>
+    </div>
+    <div class="callout reveal reveal-d3" style="max-width:50em;width:100%">
+      <div class="callout-t">Perspective</div>
+      <p>The US defense budget exceeds the next 10 nations combined. It surpasses Switzerland's GDP. The Iran war cost $37 million per hour — roughly $10,000 per second. Global military spending hit $2.72 trillion — the steepest rise since the Cold War ended.</p>
+    </div>
+    <div style="text-align:center;margin-top:.8em;opacity:.5">
+      <div class="footer-brand">The Price of War — 2026</div>
+      <div class="footer-sources" style="margin-top:.4em">SIPRI | UNHCR | CFR | Pentagon | CRS | Al Jazeera | NPR | Reuters | The Lancet | Max Planck Institute</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ JS ══════════ -->
+<script>
+const slides=document.querySelectorAll('.slide'),total=slides.length;
+const prog=document.getElementById('prog'),counter=document.getElementById('slideCounter');
+const dotsC=document.getElementById('navDots');
+
+slides.forEach((_,i)=>{const d=document.createElement('button');d.className='nav-dot';d.addEventListener('click',()=>slides[i].scrollIntoView({behavior:'smooth'}));dotsC.appendChild(d)});
+const dots=dotsC.querySelectorAll('.nav-dot');
+
+const sObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const i=[...slides].indexOf(e.target);
+      counter.textContent=String(i+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+      dots.forEach((d,j)=>d.classList.toggle('active',j===i));
+      prog.style.width=((i/(total-1))*100)+'%';
+      e.target.querySelectorAll('.reveal').forEach(el=>el.classList.add('vis'));
+      e.target.querySelectorAll('[data-w]').forEach((f,j)=>{setTimeout(()=>{f.style.width=f.dataset.w},j*60)});
+    }
+  });
+},{threshold:0.5});
+slides.forEach(s=>sObs.observe(s));
+
+// Budget counter
+const bEl=document.getElementById('budgetNum');let bDone=false;
+new IntersectionObserver(e=>{if(e[0].isIntersecting&&!bDone){bDone=true;aNum(bEl,0,1.01,1800,'$','T')}},{threshold:.5}).observe(bEl);
+
+// Displaced counter
+const dEl=document.getElementById('dispNum');let dDone=false;
+new IntersectionObserver(e=>{if(e[0].isIntersecting&&!dDone){dDone=true;aInt(dEl,0,122100000,2000)}},{threshold:.5}).observe(dEl);
+
+function aNum(el,f,t,d,p,s){const t0=performance.now();(function tick(now){const pr=Math.min((now-t0)/d,1),e=1-Math.pow(1-pr,3);el.textContent=p+(f+(t-f)*e).toFixed(2)+s;if(pr<1)requestAnimationFrame(tick)})(t0)}
+function aInt(el,f,t,d){const t0=performance.now();(function tick(now){const pr=Math.min((now-t0)/d,1),e=1-Math.pow(1-pr,3);el.textContent=Math.round(f+(t-f)*e).toLocaleString();if(pr<1)requestAnimationFrame(tick)})(t0)}
+
+// Waffle charts
+[{id:'w-ua',pct:34.5,color:'var(--blue)'},{id:'w-il',pct:8.8,color:'var(--purple)'},{id:'w-sa',pct:7.3,color:'var(--orange)'},{id:'w-ru',pct:7.1,color:'var(--red)'},{id:'w-us',pct:3.4,color:'var(--gold)'}].forEach(({id,pct,color})=>{
+  const g=document.getElementById(id),tot=40,filled=Math.round((pct/40)*tot);
+  for(let i=0;i<tot;i++){const c=document.createElement('div');c.className='waffle-cell'+(i<filled?' on':'');if(i<filled)c.style.background=color;g.appendChild(c)}
+});
+
+// Keyboard navigation
+document.addEventListener('keydown',e=>{
+  const current=[...slides].findIndex(s=>{const r=s.getBoundingClientRect();return r.top>=-100&&r.top<window.innerHeight/2});
+  if(e.key==='ArrowDown'||e.key===' '){e.preventDefault();if(current<total-1)slides[current+1].scrollIntoView({behavior:'smooth'})}
+  if(e.key==='ArrowUp'){e.preventDefault();if(current>0)slides[current-1].scrollIntoView({behavior:'smooth'})}
+});
+</script>
+</body>
+</html>
